@@ -1,0 +1,211 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <iomanip>
+
+using namespace std;
+
+class WaterSample {
+public:
+    int id;
+    float pH;
+    float turbidity;
+    float temperature;
+    float dissolvedOxygen;
+    string status;
+
+    WaterSample() {}
+
+    WaterSample(int i, float p, float t, float temp, float d) {
+        id = i;
+        pH = p;
+        turbidity = t;
+        temperature = temp;
+        dissolvedOxygen = d;
+        status = evaluateQuality();
+    }
+
+    string evaluateQuality() {
+        if (pH >= 6.5 && pH <= 8.5 &&
+            turbidity <= 5 &&
+            temperature <= 35 &&
+            dissolvedOxygen >= 5)
+        {
+            return "SAFE";
+        }
+        else
+        {
+            return "UNSAFE";
+        }
+    }
+
+    void display() {
+        cout << setw(5) << id
+             << setw(10) << pH
+             << setw(12) << turbidity
+             << setw(15) << temperature
+             << setw(15) << dissolvedOxygen
+             << setw(12) << status
+             << endl;
+    }
+};
+
+vector<WaterSample> samples;
+
+void saveToFile() {
+    ofstream file("water_data.txt");
+
+    for (auto &s : samples) {
+        file << s.id << " "
+             << s.pH << " "
+             << s.turbidity << " "
+             << s.temperature << " "
+             << s.dissolvedOxygen << endl;
+    }
+
+    file.close();
+}
+
+void loadFromFile() {
+    ifstream file("water_data.txt");
+
+    int id;
+    float pH, turbidity, temperature, dissolvedOxygen;
+
+    while (file >> id >> pH >> turbidity >> temperature >> dissolvedOxygen) {
+        samples.push_back(WaterSample(id, pH, turbidity, temperature, dissolvedOxygen));
+    }
+
+    file.close();
+}
+
+void addSample() {
+
+    int id;
+    float pH, turbidity, temperature, dissolvedOxygen;
+
+    cout << "\nEnter Sample ID: ";
+    cin >> id;
+
+    cout << "Enter pH value: ";
+    cin >> pH;
+
+    cout << "Enter Turbidity (NTU): ";
+    cin >> turbidity;
+
+    cout << "Enter Temperature (C): ";
+    cin >> temperature;
+
+    cout << "Enter Dissolved Oxygen (mg/L): ";
+    cin >> dissolvedOxygen;
+
+    WaterSample sample(id, pH, turbidity, temperature, dissolvedOxygen);
+
+    samples.push_back(sample);
+
+    cout << "\nSample Added Successfully!\n";
+}
+
+void displaySamples() {
+
+    if (samples.empty()) {
+        cout << "\nNo samples available.\n";
+        return;
+    }
+
+    cout << "\nWater Quality Records\n";
+
+    cout << setw(5) << "ID"
+         << setw(10) << "pH"
+         << setw(12) << "Turbidity"
+         << setw(15) << "Temp(C)"
+         << setw(15) << "Oxygen"
+         << setw(12) << "Status"
+         << endl;
+
+    cout << "---------------------------------------------------------------\n";
+
+    for (auto &s : samples) {
+        s.display();
+    }
+}
+
+void searchSample() {
+
+    int id;
+    cout << "\nEnter Sample ID to search: ";
+    cin >> id;
+
+    for (auto &s : samples) {
+        if (s.id == id) {
+            cout << "\nSample Found\n";
+
+            cout << "pH: " << s.pH << endl;
+            cout << "Turbidity: " << s.turbidity << endl;
+            cout << "Temperature: " << s.temperature << endl;
+            cout << "Dissolved Oxygen: " << s.dissolvedOxygen << endl;
+            cout << "Water Status: " << s.status << endl;
+
+            return;
+        }
+    }
+
+    cout << "\nSample not found.\n";
+}
+
+void menu() {
+
+    cout << "\n";
+    cout << "===============================\n";
+    cout << " WATER QUALITY MANAGEMENT\n";
+    cout << "===============================\n";
+    cout << "1. Add Water Sample\n";
+    cout << "2. View All Samples\n";
+    cout << "3. Search Sample\n";
+    cout << "4. Save Data\n";
+    cout << "5. Exit\n";
+    cout << "Enter choice: ";
+}
+
+int main() {
+
+    loadFromFile();
+
+    int choice;
+
+    while (true) {
+
+        menu();
+        cin >> choice;
+
+        switch (choice) {
+
+            case 1:
+                addSample();
+                break;
+
+            case 2:
+                displaySamples();
+                break;
+
+            case 3:
+                searchSample();
+                break;
+
+            case 4:
+                saveToFile();
+                cout << "\nData saved successfully.\n";
+                break;
+
+            case 5:
+                saveToFile();
+                cout << "\nExiting program.\n";
+                return 0;
+
+            default:
+                cout << "\nInvalid choice.\n";
+        }
+    }
+
+    return 0;
+}
